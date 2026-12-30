@@ -1,0 +1,3 @@
+s = "Hello World"
+for i = 0 to parts(s, " ") - 1:
+    say part(s, " ", i)

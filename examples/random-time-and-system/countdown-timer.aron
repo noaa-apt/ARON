@@ -1,0 +1,4 @@
+for i = 0 to 2:
+    say 3 - i
+    wait 1
+say "go"

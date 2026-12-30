@@ -1,0 +1,3 @@
+s = "Hello World"
+for i = 0 to len(s) - 1:
+    say sub(s, i, 1)

@@ -1,0 +1,2 @@
+s = "Hello World"
+say ends(s, "rld")

@@ -1,0 +1,2 @@
+s = "Hello World"
+say times("-", 20)

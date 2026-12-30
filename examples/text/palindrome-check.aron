@@ -1,0 +1,3 @@
+s = "Hello World"
+w = "level"
+say is(w, reverse(w))

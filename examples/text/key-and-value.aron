@@ -1,0 +1,3 @@
+s = "Hello World"
+kv = "port=9000"
+say part(kv, "=", 0), "is", part(kv, "=", 1)

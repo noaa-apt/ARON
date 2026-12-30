@@ -1,0 +1,2 @@
+s = "Hello World"
+say sub(s, 0, 5)

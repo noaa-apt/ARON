@@ -1,0 +1,1 @@
+say today("%H:%M:%S")

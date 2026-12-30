@@ -1,0 +1,3 @@
+s = "Hello World"
+r = "ada,36,london"
+say part(r, ",", 0), number(part(r, ",", 1)) + 1

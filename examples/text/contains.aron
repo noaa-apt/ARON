@@ -1,0 +1,2 @@
+s = "Hello World"
+say has(s, "lo W")
