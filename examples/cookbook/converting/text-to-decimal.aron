@@ -1,0 +1,1 @@
+say decimal("2.5") * 2

@@ -1,0 +1,3 @@
+def none hi():
+    say "hi"
+hi()

@@ -1,0 +1,8 @@
+x = 7
+s = 84
+if s >= 90:
+    say "A"
+elif s >= 80:
+    say "B"
+else:
+    say "C"

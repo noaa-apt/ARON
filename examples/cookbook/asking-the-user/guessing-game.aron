@@ -1,0 +1,10 @@
+t = dice(1, 100)
+g = 0
+while g != t:
+    ask "guess: " as s
+    g = number(s)
+    if g < t:
+        say "higher"
+    elif g > t:
+        say "lower"
+say "correct"

@@ -1,0 +1,3 @@
+ask "A? " as a
+ask "B? " as b
+say number(a) + number(b)

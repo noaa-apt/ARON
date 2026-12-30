@@ -1,0 +1,6 @@
+hits = 0
+def none hit():
+    hits++
+hit()
+hit()
+say hits

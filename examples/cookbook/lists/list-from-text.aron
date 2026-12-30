@@ -1,0 +1,9 @@
+a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+b = newlist()
+for i = 0 to 2:
+    push(b, number(part("10 20 30", " ", i)))
+say total(b)

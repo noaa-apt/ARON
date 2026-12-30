@@ -1,0 +1,7 @@
+a = 0
+b = 1
+repeat 10:
+    say a
+    t = a + b
+    a = b
+    b = t

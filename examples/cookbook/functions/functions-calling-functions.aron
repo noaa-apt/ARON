@@ -1,0 +1,5 @@
+def sq(n):
+    return n * n
+def sumsq(a, b):
+    return sq(a) + sq(b)
+say sumsq(3, 4)

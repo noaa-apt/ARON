@@ -1,0 +1,7 @@
+def none move(n, text a, text b, text c):
+    if n == 0:
+        return
+    move(n - 1, a, c, b)
+    say a, "->", c
+    move(n - 1, b, a, c)
+move(2, "A", "B", "C")

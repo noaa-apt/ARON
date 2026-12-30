@@ -1,0 +1,7 @@
+x = 7
+if x < 5:
+    say "low"
+elif x < 10:
+    say "middle"
+else:
+    say "high"

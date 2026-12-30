@@ -1,0 +1,2 @@
+writefile("here.txt", "x")
+say exists("here.txt")

@@ -1,0 +1,2 @@
+ask "Name? " as n
+say "Hi", n

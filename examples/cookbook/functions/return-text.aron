@@ -1,0 +1,3 @@
+def text greet(text who):
+    return join("Hello ", who)
+say greet("Sam")

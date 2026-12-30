@@ -1,0 +1,3 @@
+writefile("tmp.txt", "x")
+deletefile("tmp.txt")
+say exists("tmp.txt")

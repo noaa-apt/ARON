@@ -1,0 +1,6 @@
+def fp(b, e):
+    if e == 0:
+        return 1
+    h = fp(b, e / 2)
+    return odd(e) ? h * h * b : h * h
+say fp(3, 13)

@@ -1,0 +1,9 @@
+for i = 1 to 15:
+    if i % 15 == 0:
+        say "FizzBuzz"
+    elif i % 3 == 0:
+        say "Fizz"
+    elif i % 5 == 0:
+        say "Buzz"
+    else:
+        say i

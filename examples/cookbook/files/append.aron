@@ -1,0 +1,3 @@
+writefile("log.txt", "a\n")
+addfile("log.txt", "b\n")
+say readfile("log.txt")

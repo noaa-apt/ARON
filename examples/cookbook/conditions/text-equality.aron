@@ -1,0 +1,4 @@
+x = 7
+w = "yes"
+if is(w, "yes"):
+    say "agreed"

@@ -1,0 +1,5 @@
+forever:
+    ask "> " as c
+    if is(c, "quit") or is(c, ""):
+        break
+    say "you typed", c

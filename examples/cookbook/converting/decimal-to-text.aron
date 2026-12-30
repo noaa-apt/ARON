@@ -1,0 +1,1 @@
+say join("pi is ", text(3.14))

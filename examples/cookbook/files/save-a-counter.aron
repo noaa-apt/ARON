@@ -1,0 +1,3 @@
+n = number(readfile("count.txt"))
+writefile("count.txt", text(n + 1))
+say readfile("count.txt")

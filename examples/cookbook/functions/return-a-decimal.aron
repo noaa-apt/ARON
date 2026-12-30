@@ -1,0 +1,3 @@
+def dec half(dec x):
+    return x / 2
+say half(7)

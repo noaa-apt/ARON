@@ -1,0 +1,6 @@
+n = 48879
+r = ""
+while n > 0:
+    r = join(sub("0123456789abcdef", n % 16, 1), r)
+    n /= 16
+say r

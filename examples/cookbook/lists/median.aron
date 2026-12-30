@@ -1,0 +1,8 @@
+a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+sort(a)
+n = size(a)
+say (item(a, (n - 1) / 2) + item(a, n / 2)) / 2.0

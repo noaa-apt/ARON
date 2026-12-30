@@ -1,0 +1,3 @@
+writefile("a.txt", "data")
+writefile("b.txt", readfile("a.txt"))
+say readfile("b.txt")

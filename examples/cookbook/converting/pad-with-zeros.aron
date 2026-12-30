@@ -1,0 +1,2 @@
+n = text(42)
+say join(times("0", 5 - len(n)), n)

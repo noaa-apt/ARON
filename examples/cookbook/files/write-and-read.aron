@@ -1,0 +1,2 @@
+writefile("note.txt", "remember me")
+say readfile("note.txt")

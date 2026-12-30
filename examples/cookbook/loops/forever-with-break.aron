@@ -1,0 +1,6 @@
+n = 0
+forever:
+    n++
+    if n == 3:
+        break
+say n

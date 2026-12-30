@@ -1,0 +1,4 @@
+x = 7
+if x > 0:
+    if odd(x):
+        say "positive and odd"

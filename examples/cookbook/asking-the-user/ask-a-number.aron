@@ -1,0 +1,2 @@
+ask "Age? " as a
+say "Next year:", number(a) + 1

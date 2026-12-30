@@ -1,0 +1,4 @@
+writefile("s.csv", "n,square\n")
+for i = 1 to 3:
+    addfile("s.csv", join(join(text(i), ","), join(text(i*i), "\n")))
+say readfile("s.csv")

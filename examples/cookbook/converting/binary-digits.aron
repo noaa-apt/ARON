@@ -1,0 +1,6 @@
+n = 42
+r = ""
+while n > 0:
+    r = join(text(n % 2), r)
+    n /= 2
+say r

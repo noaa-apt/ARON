@@ -1,0 +1,2 @@
+writefile("l.txt", "1\n2\n3\n")
+say count(readfile("l.txt"), "\n")

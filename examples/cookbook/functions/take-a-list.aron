@@ -1,0 +1,6 @@
+def avg(list l):
+    return total(l) / size(l)
+a = newlist()
+push(a, 4)
+push(a, 10)
+say avg(a)

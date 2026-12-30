@@ -1,0 +1,3 @@
+ask "Go? (y/n) " as g
+if is(lower(g), "y"):
+    say "going"

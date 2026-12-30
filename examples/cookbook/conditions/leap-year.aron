@@ -1,0 +1,4 @@
+x = 7
+y = 2028
+if y % 4 == 0 and y % 100 != 0 or y % 400 == 0:
+    say y, "is a leap year"

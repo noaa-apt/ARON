@@ -1,0 +1,2 @@
+writefile("d.txt", "needle in hay")
+say has(readfile("d.txt"), "needle")

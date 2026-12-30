@@ -1,0 +1,10 @@
+a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+c = 0
+for i = 0 to size(a) - 1:
+    if item(a, i) == 2:
+        c++
+say c

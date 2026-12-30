@@ -1,0 +1,4 @@
+writefile("f.txt", "ant\nbee\ncat")
+t = readfile("f.txt")
+for i = 0 to parts(t, "\n") - 1:
+    say part(t, "\n", i)

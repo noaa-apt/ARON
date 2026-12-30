@@ -1,0 +1,9 @@
+a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+b = newlist()
+for i = 0 to size(a) - 1:
+    push(b, item(a, i))
+say show(b)
