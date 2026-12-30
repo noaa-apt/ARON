@@ -1,0 +1,1098 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARON docs</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.6 "Segoe UI",sans-serif;max-width:48rem;margin:auto;padding:1rem}pre,code{font-family:Consolas,monospace}pre{padding:.6rem 1rem;border-left:4px solid #0b62d6;overflow:auto}.o{border-color:#888}nav a{margin-right:1em;display:inline-block}input{width:100%;font:inherit;padding:.4rem}</style>
+<h1>ARON 1.3 documentation</h1><nav><a href="#getting-started">Getting started</a><a href="#language-guide">Language guide</a><a href="#text-reference">Text reference</a><a href="#numbers-reference">Numbers reference</a><a href="#list-and-dictionary-reference">List and dictionary reference</a><a href="#input-files-and-system">Input, files and system</a><a href="#screen-and-keyboard">Screen and keyboard</a><a href="#networking">Networking</a><a href="#cookbook">Cookbook</a></nav><h2 id="getting-started">Getting started</h2><p>ARON is a small programming language. You write a <code>.aron</code> file, and ARON turns it into a native program through C. Blocks are made by indenting, as in the examples below.</p><section><h3>Install and run</h3><p>On Windows, unzip into an empty folder and run <code>RUN.bat</code> once. It offers to move older ARON installs to a backup folder. Then open a new Command Prompt.</p><pre>aron hello.aron             (run)
+aron hello.aron --compile   (make hello.exe)
+aron hello.aron --check     (look for mistakes only)
+aron --version</pre></section><section><h3>Your first program</h3><p><code>say</code> prints its values, separated by spaces, and ends the line. <code>#</code> starts a comment.</p><pre># my first program
+name = &quot;world&quot;
+say &quot;hello&quot;, name</pre><p class="lbl">Output</p><pre class="o">hello world 
+</pre></section><h2 id="language-guide">Language guide</h2><section><h3>Values and variables</h3><p>A variable is created when you first give it a value, and keeps that kind: whole number (64-bit), decimal, text, list or dictionary. Start a decimal with a point, such as <code>0.0</code>, if it will hold fractions.</p><pre>age = 30
+price = 2.5
+who = &quot;Ada&quot;
+say who, age, price
+age += 1
+say age</pre><p class="lbl">Output</p><pre class="o">Ada 30 2.5 
+31 
+</pre></section><section><h3>Operators</h3><p>Arithmetic is <code>+ - * / %</code>. Dividing two whole numbers drops the fraction. Compare with <code>== != &lt; &gt; &lt;= &gt;=</code> and combine with <code>and or not</code>. Compare text with <code>is(a, b)</code>, not <code>==</code>.</p><pre>say 7 / 2, 7 / 2.0, 7 % 2
+say 3 &gt; 2 and not 1 &gt; 5</pre><p class="lbl">Output</p><pre class="o">3 3.5 1 
+0 
+</pre></section><section><h3>Decisions</h3><p>Use <code>if</code>, <code>elif</code> and <code>else</code>. Each line that opens a block ends with <code>:</code>.</p><pre>temp = 18
+if temp &gt; 25:
+    say &quot;hot&quot;
+elif temp &gt; 10:
+    say &quot;mild&quot;
+else:
+    say &quot;cold&quot;</pre><p class="lbl">Output</p><pre class="o">mild 
+</pre></section><section><h3>Loops</h3><p><code>for</code> includes both ends and can take a <code>step</code>, which may be negative. There are also <code>while</code>, <code>repeat N</code> and <code>forever</code>. <code>break</code> leaves a loop, <code>continue</code> skips to the next turn, and <code>stop</code> ends the program.</p><pre>for i = 10 to 2 step -4:
+    say i
+n = 0
+while n &lt; 2:
+    n++
+repeat n:
+    say &quot;again&quot;</pre><p class="lbl">Output</p><pre class="o">10 
+6 
+2 
+again 
+again 
+</pre></section><section><h3>Functions</h3><p>Define a function above the lines that call it. Inputs are whole numbers unless marked <code>text</code>, <code>dec</code>, <code>list</code>, <code>texts</code> or <code>dict</code>. Write <code>def text</code>, <code>def dec</code> or <code>def none</code> to return text, a decimal or nothing.</p><pre>def square(n):
+    return n * n
+def text greet(text who):
+    return join(&quot;Hi &quot;, who)
+def none line():
+    say times(&quot;-&quot;, 10)
+line()
+say greet(&quot;Lin&quot;), square(9)</pre><p class="lbl">Output</p><pre class="o">---------- 
+Hi Lin 81 
+</pre></section><section><h3>Lists</h3><p>A list holds numbers (<code>newlist</code>) or text (<code>newtexts</code>). The same commands work on both. Positions start at 0.</p><pre>pets = split(&quot;dog,cat,ant&quot;, &quot;,&quot;)
+push(pets, &quot;bee&quot;)
+sort(pets)
+say show(pets), size(pets)
+for i = 0 to size(pets) - 1:
+    say i, item(pets, i)</pre><p class="lbl">Output</p><pre class="o">[ant, bee, cat, dog] 4 
+0 ant 
+1 bee 
+2 cat 
+3 dog 
+</pre></section><section><h3>Dictionaries</h3><p>A dictionary looks up a text value by a text key. Turn numbers into text with <code>text()</code> and back with <code>number()</code>.</p><pre>stock = newdict()
+put(stock, &quot;apple&quot;, &quot;3&quot;)
+put(stock, &quot;pear&quot;, &quot;5&quot;)
+put(stock, &quot;apple&quot;, text(number(get(stock, &quot;apple&quot;)) + 1))
+k = keys(stock)
+for i = 0 to size(k) - 1:
+    say item(k, i), get(stock, item(k, i))</pre><p class="lbl">Output</p><pre class="o">apple 4 
+pear 5 
+</pre></section><section><h3>Errors</h3><p>Mistakes are reported with the ARON file and line. For example, calling a function that does not exist gives <code>app.aron line 2: unknown function 'foo'</code>. A bad list position stops the program with a message.</p></section><section><h3>Limits</h3><p>Do not give a variable the same name as a built-in that you call in the same block. A variable made inside a block stays inside it. Text and lists are not freed until the program ends. Servers handle one client at a time.</p></section><h2 id="text-reference">Text reference</h2><section><h3><code>len(s)</code></h3><p>Number of bytes in the text. Accented letters and emoji count as more than one.</p><pre>say len(&quot;hello&quot;)</pre><p class="lbl">Output</p><pre class="o">5 
+</pre></section><section><h3><code>join(a, b)</code></h3><p>A new text made of <code>a</code> followed by <code>b</code>.</p><pre>say join(&quot;sun&quot;, &quot;flower&quot;)</pre><p class="lbl">Output</p><pre class="o">sunflower 
+</pre></section><section><h3><code>sub(s, start, count)</code></h3><p>A piece of the text. A negative start counts from the end.</p><pre>say sub(&quot;keyboard&quot;, 0, 3), sub(&quot;keyboard&quot;, -5, 5)</pre><p class="lbl">Output</p><pre class="o">key board 
+</pre></section><section><h3><code>upper(s)  lower(s)  title(s)</code></h3><p>Change letter case. <code>title</code> capitalises each word.</p><pre>say upper(&quot;hi&quot;), lower(&quot;HI&quot;), title(&quot;ada lovelace&quot;)</pre><p class="lbl">Output</p><pre class="o">HI hi Ada Lovelace 
+</pre></section><section><h3><code>trim(s)  reverse(s)  times(s, n)</code></h3><p>Strip outer spaces, turn text backwards, or repeat it.</p><pre>say trim(&quot;  a  &quot;), reverse(&quot;abc&quot;), times(&quot;=&quot;, 5)</pre><p class="lbl">Output</p><pre class="o">a cba ===== 
+</pre></section><section><h3><code>find(s, f)  has(s, f)  count(s, f)</code></h3><p>Position of the first match (or -1), whether it appears, and how often.</p><pre>say find(&quot;banana&quot;, &quot;na&quot;), has(&quot;banana&quot;, &quot;xy&quot;), count(&quot;banana&quot;, &quot;a&quot;)</pre><p class="lbl">Output</p><pre class="o">2 0 3 
+</pre></section><section><h3><code>starts(s, f)  ends(s, f)  is(a, b)</code></h3><p>Tests that give 1 for yes and 0 for no.</p><pre>say starts(&quot;file.txt&quot;, &quot;file&quot;), ends(&quot;file.txt&quot;, &quot;.txt&quot;), is(&quot;a&quot;, &quot;b&quot;)</pre><p class="lbl">Output</p><pre class="o">1 1 0 
+</pre></section><section><h3><code>replace(s, old, new)</code></h3><p>Replace every match.</p><pre>say replace(&quot;a-b-c&quot;, &quot;-&quot;, &quot;+&quot;)</pre><p class="lbl">Output</p><pre class="o">a+b+c 
+</pre></section><section><h3><code>parts(s, sep)  part(s, sep, i)</code></h3><p>Count the pieces between separators, or take one.</p><pre>say parts(&quot;x:y:z&quot;, &quot;:&quot;), part(&quot;x:y:z&quot;, &quot;:&quot;, 2)</pre><p class="lbl">Output</p><pre class="o">3 z 
+</pre></section><section><h3><code>split(s, sep)  glue(list, sep)</code></h3><p>Turn text into a list of text, and back again.</p><pre>w = split(&quot;to be or not&quot;, &quot; &quot;)
+say size(w), glue(w, &quot;_&quot;)</pre><p class="lbl">Output</p><pre class="o">4 to_be_or_not 
+</pre></section><section><h3><code>padleft(s, width, fill)  padright(s, width, fill)</code></h3><p>Make text at least <code>width</code> long, useful for tables.</p><pre>say padleft(&quot;7&quot;, 3, &quot;0&quot;), join(padright(&quot;ab&quot;, 5, &quot;.&quot;), &quot;|&quot;)</pre><p class="lbl">Output</p><pre class="o">007 ab...| 
+</pre></section><section><h3><code>code(s)  letter(n)</code></h3><p>Convert between a character and its number.</p><pre>say code(&quot;A&quot;), letter(97)</pre><p class="lbl">Output</p><pre class="o">65 a 
+</pre></section><h2 id="numbers-reference">Numbers reference</h2><section><h3><code>number(s)  decimal(s)  isnumber(s)</code></h3><p>Read a number from text. Check with <code>isnumber</code> first when a person typed it, because bad text reads as 0.</p><pre>say number(&quot;12&quot;) + 1, decimal(&quot;1.5&quot;) * 2, isnumber(&quot;12x&quot;)</pre><p class="lbl">Output</p><pre class="o">13 3 0 
+</pre></section><section><h3><code>text(n)  fixed(x, places)</code></h3><p>Turn a number into text. <code>fixed</code> sets the decimal places.</p><pre>say join(&quot;n=&quot;, text(5)), fixed(2.0 / 3, 3)</pre><p class="lbl">Output</p><pre class="o">n=5 0.667 
+</pre></section><section><h3><code>lowest(a, b)  highest(a, b)  clamp(v, lo, hi)  absolute(n)</code></h3><p>Pick, limit or remove the sign of whole numbers.</p><pre>say lowest(2, 8), highest(2, 8), clamp(12, 0, 10), absolute(-4)</pre><p class="lbl">Output</p><pre class="o">2 8 10 4 
+</pre></section><section><h3><code>mod(a, b)  gcd(a, b)  power(a, b)</code></h3><p>Remainder that is never negative for positive <code>b</code>, greatest common divisor, and whole-number power.</p><pre>say mod(-1, 5), gcd(12, 30), power(3, 4)</pre><p class="lbl">Output</p><pre class="o">4 6 81 
+</pre></section><section><h3><code>even(n)  odd(n)  prime(n)</code></h3><p>Yes or no tests.</p><pre>say even(4), odd(4), prime(13)</pre><p class="lbl">Output</p><pre class="o">1 0 1 
+</pre></section><section><h3><code>sqrt(x)  floor(x)  ceil(x)  round(x)  fabs(x)  sin(x)  cos(x)  log(x)  log10(x)  exp(x)</code></h3><p>Decimal maths from C. Angles are in radians.</p><pre>say sqrt(81.0), floor(2.7), ceil(2.2), round(2.5), fabs(-1.5)
+say sin(0.0), cos(0.0), log(1.0), log10(100.0), exp(0.0)</pre><p class="lbl">Output</p><pre class="o">9 2 3 3 1.5 
+0 1 0 2 1 
+</pre></section><section><h3><code>dice(lo, hi)</code></h3><p>A random whole number, including both ends. Not for security.</p><pre>say dice(1, 1)</pre><p class="lbl">Output</p><pre class="o">1 
+</pre></section><h2 id="list-and-dictionary-reference">List and dictionary reference</h2><section><h3><code>newlist()  newtexts()</code></h3><p>Make an empty list of numbers or of text.</p><pre>a = newlist()
+b = newtexts()
+say size(a), size(b)</pre><p class="lbl">Output</p><pre class="o">0 0 
+</pre></section><section><h3><code>push(l, x)  pop(l)  size(l)</code></h3><p>Add to the end, take from the end, and count.</p><pre>a = newlist()
+push(a, 4)
+push(a, 9)
+say pop(a), size(a)</pre><p class="lbl">Output</p><pre class="o">9 1 
+</pre></section><section><h3><code>item(l, i)  setitem(l, i, x)  where(l, x)</code></h3><p>Read, change and search. <code>where</code> gives -1 if missing.</p><pre>b = split(&quot;a b c&quot;, &quot; &quot;)
+setitem(b, 1, &quot;z&quot;)
+say item(b, 1), where(b, &quot;c&quot;), where(b, &quot;q&quot;)</pre><p class="lbl">Output</p><pre class="o">z 2 -1 
+</pre></section><section><h3><code>sort(l)  show(l)</code></h3><p>Sort smallest first (text by character code), and make printable text.</p><pre>a = newlist()
+push(a, 3)
+push(a, 1)
+sort(a)
+say show(a)</pre><p class="lbl">Output</p><pre class="o">[1, 3] 
+</pre></section><section><h3><code>total(l)  smallest(l)  biggest(l)</code></h3><p>For number lists. The last two need at least one item.</p><pre>a = newlist()
+push(a, 6)
+push(a, 2)
+say total(a), smallest(a), biggest(a)</pre><p class="lbl">Output</p><pre class="o">8 2 6 
+</pre></section><section><h3><code>choose(list)</code></h3><p>A random item from a list of text.</p><pre>say choose(split(&quot;same,same&quot;, &quot;,&quot;))</pre><p class="lbl">Output</p><pre class="o">same 
+</pre></section><section><h3><code>newdict()  put(d, key, value)  get(d, key)</code></h3><p>Make a dictionary, store, and look up. A missing key gives empty text.</p><pre>d = newdict()
+put(d, &quot;lang&quot;, &quot;ARON&quot;)
+say get(d, &quot;lang&quot;), len(get(d, &quot;nope&quot;))</pre><p class="lbl">Output</p><pre class="o">ARON 0 
+</pre></section><section><h3><code>haskey(d, key)  drop(d, key)  keys(d)  size(d)</code></h3><p>Test for a key, remove it, list keys in the order added, and count.</p><pre>d = newdict()
+put(d, &quot;a&quot;, &quot;1&quot;)
+put(d, &quot;b&quot;, &quot;2&quot;)
+drop(d, &quot;a&quot;)
+say haskey(d, &quot;a&quot;), size(d), show(keys(d))</pre><p class="lbl">Output</p><pre class="o">0 1 [b] 
+</pre></section><h2 id="input-files-and-system">Input, files and system</h2><section><h3>ask and input(prompt)</h3><p>Wait for a typed line. <code>ask "..." as name</code> and <code>name = input("...")</code> do the same thing.</p><pre>ask &quot;Name? &quot; as n
+say &quot;Hi&quot;, n</pre></section><section><h3><code>readfile(f)  writefile(f, s)  addfile(f, s)</code></h3><p>Read a whole file (empty if missing), replace it, or add to it.</p><pre>writefile(&quot;a.txt&quot;, &quot;one &quot;)
+addfile(&quot;a.txt&quot;, &quot;two&quot;)
+say readfile(&quot;a.txt&quot;)</pre><p class="lbl">Output</p><pre class="o">one two 
+</pre></section><section><h3><code>exists(f)  deletefile(f)</code></h3><p>Test for a file, or remove it permanently.</p><pre>writefile(&quot;t.txt&quot;, &quot;x&quot;)
+deletefile(&quot;t.txt&quot;)
+say exists(&quot;t.txt&quot;)</pre><p class="lbl">Output</p><pre class="o">0 
+</pre></section><section><h3>wait, now(), today(format), env(name), run(command)</h3><p>Pause in seconds, get the time in seconds, format the date, read an environment variable, or run a shell command. Never pass untrusted text to <code>run</code>.</p><pre>wait 0.5
+say now(), today(&quot;%Y-%m-%d %H:%M&quot;)
+say env(&quot;USERNAME&quot;)
+run(&quot;dir&quot;)</pre></section><h2 id="screen-and-keyboard">Screen and keyboard</h2><section><h3>clear(), at(x, y), draw(s), color(name), key()</h3><p>Clear the screen, move the cursor, print without a new line, set the colour (black red green yellow blue magenta cyan white reset) and read a key without waiting. <code>key()</code> gives empty text, a letter, or up, down, left, right. See <code>examples/snake.aron</code>.</p><pre>clear()
+at(10, 3)
+color(&quot;cyan&quot;)
+draw(&quot;@&quot;)
+color(&quot;reset&quot;)
+forever:
+    if is(key(), &quot;q&quot;):
+        stop
+    wait 0.05</pre></section><h2 id="networking">Networking</h2><p>Only connect to or scan machines you own or may test.</p><section><h3>TCP and UDP clients</h3><p><code>connect host port as s</code> opens TCP, <code>udp</code> opens UDP. <code>send</code> sends text, <code>recv</code> reads up to 4095 bytes, <code>close</code> ends.</p><pre>connect &quot;127.0.0.1&quot; 9000 as s
+send s &quot;hi&quot;
+recv s as reply
+say reply
+close s</pre></section><section><h3>Servers</h3><p><code>serve</code> answers one client at a time and closes it when the block ends. Only your own PC can connect unless you write <code>public</code> first.</p><pre>serve 9000 as c:
+    recv c as msg
+    send c upper(msg)</pre></section><section><h3>up(host, port) and scan</h3><p><code>up</code> tests one TCP port. <code>scan</code> prints the open ports in a range.</p><pre>say up(&quot;127.0.0.1&quot;, 80)
+scan &quot;127.0.0.1&quot; 8000 8010</pre></section><h1 id="cookbook">Cookbook: 220 recipes</h1><p>Short, searchable programs grouped by topic. Each shows the whole program and, where the result is fixed, what it prints.</p><nav><a href="#printing">Printing</a><a href="#variables-and-numbers">Variables and numbers</a><a href="#math-functions">Math functions</a><a href="#conditions">Conditions</a><a href="#loops">Loops</a><a href="#text">Text</a><a href="#converting">Converting</a><a href="#lists">Lists</a><a href="#functions">Functions</a><a href="#files">Files</a><a href="#asking-the-user">Asking the user</a><a href="#random-time-and-system">Random, time and system</a><a href="#networking">Networking (only use hosts you own or may test)</a></nav><input id="q" placeholder="Search the docs, e.g. reverse, file, server">
+<h2 id="printing">Printing</h2><section><h3>Say hello</h3><pre>say &quot;Hello, world!&quot;
+</pre><p>Output:</p><pre class="o">Hello, world! 
+</pre></section><section><h3>Several values</h3><pre>say &quot;a&quot;, 1, 2.5
+</pre><p>Output:</p><pre class="o">a 1 2.5 
+</pre></section><section><h3>Math inside say</h3><pre>say 6 * 7
+</pre><p>Output:</p><pre class="o">42 
+</pre></section><section><h3>Comma inside text</h3><pre>say &quot;one, two, three&quot;
+</pre><p>Output:</p><pre class="o">one, two, three 
+</pre></section><section><h3>Quotes inside text</h3><pre>say &quot;she said \&quot;hi\&quot;&quot;
+</pre><p>Output:</p><pre class="o">she said &quot;hi&quot; 
+</pre></section><section><h3>Empty line</h3><pre>say
+</pre><p>Output:</p><pre class="o">
+</pre></section><section><h3>Tab between</h3><pre>say &quot;name\tscore&quot;
+</pre><p>Output:</p><pre class="o">name	score 
+</pre></section><section><h3>Two lines at once</h3><pre>say &quot;line 1\nline 2&quot;
+</pre><p>Output:</p><pre class="o">line 1
+line 2 
+</pre></section><section><h3>A comparison prints 1 or 0</h3><pre>say 3 &gt; 2
+</pre><p>Output:</p><pre class="o">1 
+</pre></section><section><h3>Hash inside text</h3><pre>say &quot;item #1&quot;
+</pre><p>Output:</p><pre class="o">item #1 
+</pre></section><h2 id="variables-and-numbers">Variables and numbers</h2><section><h3>Store a number</h3><pre>x = 5
+say x
+</pre><p>Output:</p><pre class="o">5 
+</pre></section><section><h3>Store a decimal</h3><pre>pi = 3.14159
+say pi
+</pre><p>Output:</p><pre class="o">3.14159 
+</pre></section><section><h3>Store text</h3><pre>n = &quot;Ada&quot;
+say n
+</pre><p>Output:</p><pre class="o">Ada 
+</pre></section><section><h3>Change a value</h3><pre>x = 1
+x = x + 1
+say x
+</pre><p>Output:</p><pre class="o">2 
+</pre></section><section><h3>Add in place</h3><pre>x = 10
+x += 5
+say x
+</pre><p>Output:</p><pre class="o">15 
+</pre></section><section><h3>Subtract in place</h3><pre>x = 10
+x -= 3
+say x
+</pre><p>Output:</p><pre class="o">7 
+</pre></section><section><h3>Multiply in place</h3><pre>x = 4
+x *= 6
+say x
+</pre><p>Output:</p><pre class="o">24 
+</pre></section><section><h3>Divide in place</h3><pre>x = 20
+x /= 4
+say x
+</pre><p>Output:</p><pre class="o">5 
+</pre></section><section><h3>Count up by one</h3><pre>x = 0
+x++
+x++
+say x
+</pre><p>Output:</p><pre class="o">2 
+</pre></section><section><h3>Count down by one</h3><pre>x = 3
+x--
+say x
+</pre><p>Output:</p><pre class="o">2 
+</pre></section><section><h3>Swap two numbers</h3><pre>a = 1
+b = 2
+t = a
+a = b
+b = t
+say a, b
+</pre><p>Output:</p><pre class="o">2 1 
+</pre></section><section><h3>Big numbers</h3><pre>x = 3000000
+say x * x
+</pre><p>Output:</p><pre class="o">9000000000000 
+</pre></section><section><h3>Whole division</h3><pre>say 17 / 5
+</pre><p>Output:</p><pre class="o">3 
+</pre></section><section><h3>Decimal division</h3><pre>say 17.0 / 5
+</pre><p>Output:</p><pre class="o">3.4 
+</pre></section><section><h3>Remainder</h3><pre>say 17 % 5
+</pre><p>Output:</p><pre class="o">2 
+</pre></section><section><h3>Order of operations</h3><pre>say 2 + 3 * 4
+</pre><p>Output:</p><pre class="o">14 
+</pre></section><section><h3>Brackets first</h3><pre>say (2 + 3) * 4
+</pre><p>Output:</p><pre class="o">20 
+</pre></section><section><h3>Negative numbers</h3><pre>x = -8
+say x, -x
+</pre><p>Output:</p><pre class="o">-8 8 
+</pre></section><section><h3>Celsius to Fahrenheit</h3><pre>c = 25.0
+say c * 9 / 5 + 32
+</pre><p>Output:</p><pre class="o">77 
+</pre></section><section><h3>Fahrenheit to Celsius</h3><pre>f = 212.0
+say (f - 32) * 5 / 9
+</pre><p>Output:</p><pre class="o">100 
+</pre></section><section><h3>Circle area</h3><pre>r = 3.0
+say 3.14159 * r * r
+</pre><p>Output:</p><pre class="o">28.2743 
+</pre></section><section><h3>Rectangle perimeter</h3><pre>w = 4
+h = 7
+say 2 * (w + h)
+</pre><p>Output:</p><pre class="o">22 
+</pre></section><section><h3>Seconds to minutes</h3><pre>s = 367
+say s / 60, &quot;min&quot;, s % 60, &quot;sec&quot;
+</pre><p>Output:</p><pre class="o">6 min 7 sec 
+</pre></section><section><h3>Simple interest</h3><pre>p = 1000.0
+say p * 0.05 * 3
+</pre><p>Output:</p><pre class="o">150 
+</pre></section><section><h3>Average of three</h3><pre>say (4 + 8 + 9) / 3.0
+</pre><p>Output:</p><pre class="o">7 
+</pre></section><h2 id="math-functions">Math functions</h2><section><h3>Smaller of two</h3><pre>say lowest(4, 9)
+</pre><p>Output:</p><pre class="o">4 
+</pre></section><section><h3>Larger of two</h3><pre>say highest(4, 9)
+</pre><p>Output:</p><pre class="o">9 
+</pre></section><section><h3>Largest of three</h3><pre>say highest(highest(4, 19), 7)
+</pre><p>Output:</p><pre class="o">19 
+</pre></section><section><h3>Keep a value in range</h3><pre>say clamp(150, 0, 100)
+</pre><p>Output:</p><pre class="o">100 
+</pre></section><section><h3>Clamp a negative</h3><pre>say clamp(-5, 0, 100)
+</pre><p>Output:</p><pre class="o">0 
+</pre></section><section><h3>Positive remainder</h3><pre>say mod(-7, 3)
+</pre><p>Output:</p><pre class="o">2 
+</pre></section><section><h3>Wrap a clock hour</h3><pre>say mod(23 + 5, 24)
+</pre><p>Output:</p><pre class="o">4 
+</pre></section><section><h3>Greatest common divisor</h3><pre>say gcd(48, 18)
+</pre><p>Output:</p><pre class="o">6 
+</pre></section><section><h3>Lowest common multiple</h3><pre>a = 4
+b = 6
+say a / gcd(a, b) * b
+</pre><p>Output:</p><pre class="o">12 
+</pre></section><section><h3>Simplify a fraction</h3><pre>a = 42
+b = 56
+g = gcd(a, b)
+say a / g, &quot;/&quot;, b / g
+</pre><p>Output:</p><pre class="o">3 / 4 
+</pre></section><section><h3>Power of two</h3><pre>say power(2, 10)
+</pre><p>Output:</p><pre class="o">1024 
+</pre></section><section><h3>Cube a number</h3><pre>say power(7, 3)
+</pre><p>Output:</p><pre class="o">343 
+</pre></section><section><h3>Square root</h3><pre>say sqrt(144.0)
+</pre><p>Output:</p><pre class="o">12 
+</pre></section><section><h3>Hypotenuse</h3><pre>say sqrt(3.0*3 + 4.0*4)
+</pre><p>Output:</p><pre class="o">5 
+</pre></section><section><h3>Absolute decimal</h3><pre>say fabs(-2.5)
+</pre><p>Output:</p><pre class="o">2.5 
+</pre></section><section><h3>Round down</h3><pre>say floor(7.8)
+</pre><p>Output:</p><pre class="o">7 
+</pre></section><section><h3>Round up</h3><pre>say ceil(7.2)
+</pre><p>Output:</p><pre class="o">8 
+</pre></section><section><h3>Round to nearest</h3><pre>say round(7.5)
+</pre><p>Output:</p><pre class="o">8 
+</pre></section><section><h3>Test even</h3><pre>say even(10)
+</pre><p>Output:</p><pre class="o">1 
+</pre></section><section><h3>Test odd</h3><pre>say odd(10)
+</pre><p>Output:</p><pre class="o">0 
+</pre></section><section><h3>Test prime</h3><pre>say prime(97)
+</pre><p>Output:</p><pre class="o">1 
+</pre></section><section><h3>Two decimal places</h3><pre>say fixed(10.0 / 3, 2)
+</pre><p>Output:</p><pre class="o">3.33 
+</pre></section><section><h3>No decimal places</h3><pre>say fixed(2.71828, 0)
+</pre><p>Output:</p><pre class="o">3 
+</pre></section><section><h3>Sine</h3><pre>say sin(3.14159265 / 2)
+</pre><p>Output:</p><pre class="o">1 
+</pre></section><section><h3>Cosine</h3><pre>say cos(0.0)
+</pre><p>Output:</p><pre class="o">1 
+</pre></section><section><h3>Natural logarithm</h3><pre>say log(1.0)
+</pre><p>Output:</p><pre class="o">0 
+</pre></section><section><h3>Base 10 logarithm</h3><pre>say log10(1000.0)
+</pre><p>Output:</p><pre class="o">3 
+</pre></section><section><h3>Exponential</h3><pre>say fixed(exp(1.0), 5)
+</pre><p>Output:</p><pre class="o">2.71828 
+</pre></section><h2 id="conditions">Conditions</h2><section><h3>Simple if</h3><pre>x = 7
+if x &gt; 3:
+    say &quot;big&quot;
+</pre><p>Output:</p><pre class="o">big 
+</pre></section><section><h3>If and else</h3><pre>x = 7
+if x &gt; 10:
+    say &quot;big&quot;
+else:
+    say &quot;small&quot;
+</pre><p>Output:</p><pre class="o">small 
+</pre></section><section><h3>Chain with elif</h3><pre>x = 7
+if x &lt; 5:
+    say &quot;low&quot;
+elif x &lt; 10:
+    say &quot;middle&quot;
+else:
+    say &quot;high&quot;
+</pre><p>Output:</p><pre class="o">middle 
+</pre></section><section><h3>Both must be true</h3><pre>x = 7
+if x &gt; 0 and x &lt; 10:
+    say &quot;one digit&quot;
+</pre><p>Output:</p><pre class="o">one digit 
+</pre></section><section><h3>Either may be true</h3><pre>x = 7
+if x == 7 or x == 8:
+    say &quot;seven or eight&quot;
+</pre><p>Output:</p><pre class="o">seven or eight 
+</pre></section><section><h3>Negate a test</h3><pre>x = 7
+if not even(x):
+    say &quot;odd&quot;
+</pre><p>Output:</p><pre class="o">odd 
+</pre></section><section><h3>Not equal</h3><pre>x = 7
+if x != 0:
+    say &quot;not zero&quot;
+</pre><p>Output:</p><pre class="o">not zero 
+</pre></section><section><h3>At least</h3><pre>x = 7
+if x &gt;= 7:
+    say &quot;seven or more&quot;
+</pre><p>Output:</p><pre class="o">seven or more 
+</pre></section><section><h3>At most</h3><pre>x = 7
+if x &lt;= 7:
+    say &quot;seven or less&quot;
+</pre><p>Output:</p><pre class="o">seven or less 
+</pre></section><section><h3>Nested if</h3><pre>x = 7
+if x &gt; 0:
+    if odd(x):
+        say &quot;positive and odd&quot;
+</pre><p>Output:</p><pre class="o">positive and odd 
+</pre></section><section><h3>Pick a value</h3><pre>x = 7
+y = x &gt; 5 ? 100 : 0
+say y
+</pre><p>Output:</p><pre class="o">100 
+</pre></section><section><h3>Leap year</h3><pre>x = 7
+y = 2028
+if y % 4 == 0 and y % 100 != 0 or y % 400 == 0:
+    say y, &quot;is a leap year&quot;
+</pre><p>Output:</p><pre class="o">2028 is a leap year 
+</pre></section><section><h3>Grade a score</h3><pre>x = 7
+s = 84
+if s &gt;= 90:
+    say &quot;A&quot;
+elif s &gt;= 80:
+    say &quot;B&quot;
+else:
+    say &quot;C&quot;
+</pre><p>Output:</p><pre class="o">B 
+</pre></section><section><h3>Text equality</h3><pre>x = 7
+w = &quot;yes&quot;
+if is(w, &quot;yes&quot;):
+    say &quot;agreed&quot;
+</pre><p>Output:</p><pre class="o">agreed 
+</pre></section><h2 id="loops">Loops</h2><section><h3>Repeat</h3><pre>repeat 3:
+    say &quot;hi&quot;
+</pre><p>Output:</p><pre class="o">hi 
+hi 
+hi 
+</pre></section><section><h3>Count with for</h3><pre>for i = 1 to 5:
+    say i
+</pre><p>Output:</p><pre class="o">1 
+2 
+3 
+4 
+5 
+</pre></section><section><h3>Count from zero</h3><pre>for i = 0 to 3:
+    say i
+</pre><p>Output:</p><pre class="o">0 
+1 
+2 
+3 
+</pre></section><section><h3>Count down with while</h3><pre>n = 3
+while n &gt; 0:
+    say n
+    n--
+</pre><p>Output:</p><pre class="o">3 
+2 
+1 
+</pre></section><section><h3>Forever with break</h3><pre>n = 0
+forever:
+    n++
+    if n == 3:
+        break
+say n
+</pre><p>Output:</p><pre class="o">3 
+</pre></section><section><h3>Skip with continue</h3><pre>for i = 1 to 6:
+    if odd(i):
+        continue
+    say i
+</pre><p>Output:</p><pre class="o">2 
+4 
+6 
+</pre></section><section><h3>Nested loops</h3><pre>for a = 1 to 2:
+    for b = 1 to 2:
+        say a, b
+</pre><p>Output:</p><pre class="o">1 1 
+1 2 
+2 1 
+2 2 
+</pre></section><section><h3>Sum 1 to 100</h3><pre>s = 0
+for i = 1 to 100:
+    s += i
+say s
+</pre><p>Output:</p><pre class="o">5050 
+</pre></section><section><h3>Factorial by loop</h3><pre>f = 1
+for i = 2 to 10:
+    f *= i
+say f
+</pre><p>Output:</p><pre class="o">3628800 
+</pre></section><section><h3>Times table</h3><pre>for i = 1 to 5:
+    say 7, &quot;x&quot;, i, &quot;=&quot;, 7 * i
+</pre><p>Output:</p><pre class="o">7 x 1 = 7 
+7 x 2 = 14 
+7 x 3 = 21 
+7 x 4 = 28 
+7 x 5 = 35 
+</pre></section><section><h3>Fibonacci</h3><pre>a = 0
+b = 1
+repeat 10:
+    say a
+    t = a + b
+    a = b
+    b = t
+</pre><p>Output:</p><pre class="o">0 
+1 
+1 
+2 
+3 
+5 
+8 
+13 
+21 
+34 
+</pre></section><section><h3>FizzBuzz</h3><pre>for i = 1 to 15:
+    if i % 15 == 0:
+        say &quot;FizzBuzz&quot;
+    elif i % 3 == 0:
+        say &quot;Fizz&quot;
+    elif i % 5 == 0:
+        say &quot;Buzz&quot;
+    else:
+        say i
+</pre><p>Output:</p><pre class="o">1 
+2 
+Fizz 
+4 
+Buzz 
+Fizz 
+7 
+8 
+Fizz 
+Buzz 
+11 
+Fizz 
+13 
+14 
+FizzBuzz 
+</pre></section><section><h3>Primes up to 30</h3><pre>for i = 2 to 30:
+    if prime(i):
+        say i
+</pre><p>Output:</p><pre class="o">2 
+3 
+5 
+7 
+11 
+13 
+17 
+19 
+23 
+29 
+</pre></section><section><h3>Sum of digits</h3><pre>n = 98765
+s = 0
+while n &gt; 0:
+    s += n % 10
+    n /= 10
+say s
+</pre><p>Output:</p><pre class="o">35 
+</pre></section><section><h3>Reverse a number</h3><pre>n = 1234
+r = 0
+while n &gt; 0:
+    r = r * 10 + n % 10
+    n /= 10
+say r
+</pre><p>Output:</p><pre class="o">4321 
+</pre></section><section><h3>Collatz steps</h3><pre>n = 27
+c = 0
+while n != 1:
+    n = even(n) ? n / 2 : 3 * n + 1
+    c++
+say c
+</pre><p>Output:</p><pre class="o">111 
+</pre></section><section><h3>Star triangle</h3><pre>for i = 1 to 4:
+    say times(&quot;*&quot;, i)
+</pre><p>Output:</p><pre class="o">* 
+** 
+*** 
+**** 
+</pre></section><section><h3>Star pyramid</h3><pre>for i = 1 to 4:
+    say join(times(&quot; &quot;, 4 - i), times(&quot;*&quot;, 2 * i - 1))
+</pre><p>Output:</p><pre class="o">   * 
+  *** 
+ ***** 
+******* 
+</pre></section><section><h3>Count multiples</h3><pre>c = 0
+for i = 1 to 1000:
+    if i % 7 == 0:
+        c++
+say c
+</pre><p>Output:</p><pre class="o">142 
+</pre></section><h2 id="text">Text</h2><section><h3>Length</h3><pre>s = &quot;Hello World&quot;
+say len(s)
+</pre><p>Output:</p><pre class="o">11 
+</pre></section><section><h3>Upper case</h3><pre>s = &quot;Hello World&quot;
+say upper(s)
+</pre><p>Output:</p><pre class="o">HELLO WORLD 
+</pre></section><section><h3>Lower case</h3><pre>s = &quot;Hello World&quot;
+say lower(s)
+</pre><p>Output:</p><pre class="o">hello world 
+</pre></section><section><h3>First letters</h3><pre>s = &quot;Hello World&quot;
+say sub(s, 0, 5)
+</pre><p>Output:</p><pre class="o">Hello 
+</pre></section><section><h3>Last letters</h3><pre>s = &quot;Hello World&quot;
+say sub(s, -5, 5)
+</pre><p>Output:</p><pre class="o">World 
+</pre></section><section><h3>Drop first letter</h3><pre>s = &quot;Hello World&quot;
+say sub(s, 1, len(s))
+</pre><p>Output:</p><pre class="o">ello World 
+</pre></section><section><h3>Drop last letter</h3><pre>s = &quot;Hello World&quot;
+say sub(s, 0, len(s) - 1)
+</pre><p>Output:</p><pre class="o">Hello Worl 
+</pre></section><section><h3>Middle piece</h3><pre>s = &quot;Hello World&quot;
+say sub(s, 3, 4)
+</pre><p>Output:</p><pre class="o">lo W 
+</pre></section><section><h3>One character</h3><pre>s = &quot;Hello World&quot;
+say sub(s, 4, 1)
+</pre><p>Output:</p><pre class="o">o 
+</pre></section><section><h3>Join two texts</h3><pre>s = &quot;Hello World&quot;
+say join(s, &quot;!&quot;)
+</pre><p>Output:</p><pre class="o">Hello World! 
+</pre></section><section><h3>Join three texts</h3><pre>s = &quot;Hello World&quot;
+say join(join(&quot;[&quot;, s), &quot;]&quot;)
+</pre><p>Output:</p><pre class="o">[Hello World] 
+</pre></section><section><h3>Repeat text</h3><pre>s = &quot;Hello World&quot;
+say times(&quot;ab&quot;, 4)
+</pre><p>Output:</p><pre class="o">abababab 
+</pre></section><section><h3>Draw a rule</h3><pre>s = &quot;Hello World&quot;
+say times(&quot;-&quot;, 20)
+</pre><p>Output:</p><pre class="o">-------------------- 
+</pre></section><section><h3>Reverse</h3><pre>s = &quot;Hello World&quot;
+say reverse(s)
+</pre><p>Output:</p><pre class="o">dlroW olleH 
+</pre></section><section><h3>Find a position</h3><pre>s = &quot;Hello World&quot;
+say find(s, &quot;World&quot;)
+</pre><p>Output:</p><pre class="o">6 
+</pre></section><section><h3>Missing text gives -1</h3><pre>s = &quot;Hello World&quot;
+say find(s, &quot;xyz&quot;)
+</pre><p>Output:</p><pre class="o">-1 
+</pre></section><section><h3>Contains</h3><pre>s = &quot;Hello World&quot;
+say has(s, &quot;lo W&quot;)
+</pre><p>Output:</p><pre class="o">1 
+</pre></section><section><h3>Starts with</h3><pre>s = &quot;Hello World&quot;
+say starts(s, &quot;Hell&quot;)
+</pre><p>Output:</p><pre class="o">1 
+</pre></section><section><h3>Ends with</h3><pre>s = &quot;Hello World&quot;
+say ends(s, &quot;rld&quot;)
+</pre><p>Output:</p><pre class="o">1 
+</pre></section><section><h3>Count occurrences</h3><pre>s = &quot;Hello World&quot;
+say count(s, &quot;l&quot;)
+</pre><p>Output:</p><pre class="o">3 
+</pre></section><section><h3>Replace a word</h3><pre>s = &quot;Hello World&quot;
+say replace(s, &quot;World&quot;, &quot;ARON&quot;)
+</pre><p>Output:</p><pre class="o">Hello ARON 
+</pre></section><section><h3>Remove spaces</h3><pre>s = &quot;Hello World&quot;
+say replace(s, &quot; &quot;, &quot;&quot;)
+</pre><p>Output:</p><pre class="o">HelloWorld 
+</pre></section><section><h3>Delete a letter everywhere</h3><pre>s = &quot;Hello World&quot;
+say replace(s, &quot;l&quot;, &quot;&quot;)
+</pre><p>Output:</p><pre class="o">Heo Word 
+</pre></section><section><h3>Trim edges</h3><pre>s = &quot;Hello World&quot;
+say join(trim(&quot;   padded   &quot;), &quot;|&quot;)
+</pre><p>Output:</p><pre class="o">padded| 
+</pre></section><section><h3>Split: how many parts</h3><pre>s = &quot;Hello World&quot;
+say parts(&quot;a,b,c&quot;, &quot;,&quot;)
+</pre><p>Output:</p><pre class="o">3 
+</pre></section><section><h3>Split: get one part</h3><pre>s = &quot;Hello World&quot;
+say part(&quot;red,green,blue&quot;, &quot;,&quot;, 1)
+</pre><p>Output:</p><pre class="o">green 
+</pre></section><section><h3>Loop over words</h3><pre>s = &quot;Hello World&quot;
+for i = 0 to parts(s, &quot; &quot;) - 1:
+    say part(s, &quot; &quot;, i)
+</pre><p>Output:</p><pre class="o">Hello 
+World 
+</pre></section><section><h3>Loop over letters</h3><pre>s = &quot;Hello World&quot;
+for i = 0 to len(s) - 1:
+    say sub(s, i, 1)
+</pre><p>Output:</p><pre class="o">H 
+e 
+l 
+l 
+o 
+  
+W 
+o 
+r 
+l 
+d 
+</pre></section><section><h3>Character code</h3><pre>s = &quot;Hello World&quot;
+say code(&quot;A&quot;)
+</pre><p>Output:</p><pre class="o">65 
+</pre></section><section><h3>Code to character</h3><pre>s = &quot;Hello World&quot;
+say letter(66)
+</pre><p>Output:</p><pre class="o">B 
+</pre></section><section><h3>Palindrome check</h3><pre>s = &quot;Hello World&quot;
+w = &quot;level&quot;
+say is(w, reverse(w))
+</pre><p>Output:</p><pre class="o">1 
+</pre></section><section><h3>Ignore case compare</h3><pre>s = &quot;Hello World&quot;
+say is(lower(&quot;YES&quot;), &quot;yes&quot;)
+</pre><p>Output:</p><pre class="o">1 
+</pre></section><section><h3>Count vowels</h3><pre>s = &quot;Hello World&quot;
+c = 0
+for i = 0 to len(s) - 1:
+    if has(&quot;aeiou&quot;, lower(sub(s, i, 1))):
+        c++
+say c
+</pre><p>Output:</p><pre class="o">3 
+</pre></section><section><h3>Caesar cipher</h3><pre>s = &quot;Hello World&quot;
+r = &quot;&quot;
+for i = 0 to 4:
+    r = join(r, letter(mod(code(sub(&quot;hello&quot;, i, 1)) - 97 + 3, 26) + 97))
+say r
+</pre><p>Output:</p><pre class="o">khoor 
+</pre></section><section><h3>Initials</h3><pre>s = &quot;Hello World&quot;
+n = &quot;Grace Brewster Hopper&quot;
+r = &quot;&quot;
+for i = 0 to parts(n, &quot; &quot;) - 1:
+    r = join(r, sub(part(n, &quot; &quot;, i), 0, 1))
+say r
+</pre><p>Output:</p><pre class="o">GBH 
+</pre></section><section><h3>File extension</h3><pre>s = &quot;Hello World&quot;
+f = &quot;photo.final.png&quot;
+say part(f, &quot;.&quot;, parts(f, &quot;.&quot;) - 1)
+</pre><p>Output:</p><pre class="o">png 
+</pre></section><section><h3>Email domain</h3><pre>s = &quot;Hello World&quot;
+say part(&quot;ada@example.com&quot;, &quot;@&quot;, 1)
+</pre><p>Output:</p><pre class="o">example.com 
+</pre></section><section><h3>Key and value</h3><pre>s = &quot;Hello World&quot;
+kv = &quot;port=9000&quot;
+say part(kv, &quot;=&quot;, 0), &quot;is&quot;, part(kv, &quot;=&quot;, 1)
+</pre><p>Output:</p><pre class="o">port is 9000 
+</pre></section><section><h3>Read a CSV row</h3><pre>s = &quot;Hello World&quot;
+r = &quot;ada,36,london&quot;
+say part(r, &quot;,&quot;, 0), number(part(r, &quot;,&quot;, 1)) + 1
+</pre><p>Output:</p><pre class="o">ada 37 
+</pre></section><h2 id="converting">Converting</h2><section><h3>Text to whole number</h3><pre>say number(&quot;41&quot;) + 1
+</pre><p>Output:</p><pre class="o">42 
+</pre></section><section><h3>Text to decimal</h3><pre>say decimal(&quot;2.5&quot;) * 2
+</pre><p>Output:</p><pre class="o">5 
+</pre></section><section><h3>Number to text</h3><pre>say join(&quot;score: &quot;, text(99))
+</pre><p>Output:</p><pre class="o">score: 99 
+</pre></section><section><h3>Decimal to text</h3><pre>say join(&quot;pi is &quot;, text(3.14))
+</pre><p>Output:</p><pre class="o">pi is 3.14 
+</pre></section><section><h3>Count digits</h3><pre>say len(text(1234567))
+</pre><p>Output:</p><pre class="o">7 
+</pre></section><section><h3>Pad with zeros</h3><pre>n = text(42)
+say join(times(&quot;0&quot;, 5 - len(n)), n)
+</pre><p>Output:</p><pre class="o">00042 
+</pre></section><section><h3>Binary digits</h3><pre>n = 42
+r = &quot;&quot;
+while n &gt; 0:
+    r = join(text(n % 2), r)
+    n /= 2
+say r
+</pre><p>Output:</p><pre class="o">101010 
+</pre></section><section><h3>Hex digits</h3><pre>n = 48879
+r = &quot;&quot;
+while n &gt; 0:
+    r = join(sub(&quot;0123456789abcdef&quot;, n % 16, 1), r)
+    n /= 16
+say r
+</pre><p>Output:</p><pre class="o">beef 
+</pre></section><section><h3>Money format</h3><pre>say join(&quot;$&quot;, fixed(19.5, 2))
+</pre><p>Output:</p><pre class="o">$19.50 
+</pre></section><section><h3>Percentage</h3><pre>say join(fixed(45.0 / 60 * 100, 1), &quot;%&quot;)
+</pre><p>Output:</p><pre class="o">75.0% 
+</pre></section><h2 id="lists">Lists</h2><section><h3>Show a list</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+say show(a)
+</pre><p>Output:</p><pre class="o">[5, 2, 9, 2] 
+</pre></section><section><h3>How many items</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+say size(a)
+</pre><p>Output:</p><pre class="o">4 
+</pre></section><section><h3>First item</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+say item(a, 0)
+</pre><p>Output:</p><pre class="o">5 
+</pre></section><section><h3>Last item</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+say item(a, size(a) - 1)
+</pre><p>Output:</p><pre class="o">2 
+</pre></section><section><h3>Change an item</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+setitem(a, 0, 100)
+say show(a)
+</pre><p>Output:</p><pre class="o">[100, 2, 9, 2] 
+</pre></section><section><h3>Add to the end</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+push(a, 7)
+say show(a)
+</pre><p>Output:</p><pre class="o">[5, 2, 9, 2, 7] 
+</pre></section><section><h3>Take from the end</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+v = pop(a)
+say v, show(a)
+</pre><p>Output:</p><pre class="o">2 [5, 2, 9] 
+</pre></section><section><h3>Sum</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+say total(a)
+</pre><p>Output:</p><pre class="o">18 
+</pre></section><section><h3>Mean</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+say total(a) * 1.0 / size(a)
+</pre><p>Output:</p><pre class="o">4.5 
+</pre></section><section><h3>Smallest</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+say smallest(a)
+</pre><p>Output:</p><pre class="o">2 
+</pre></section><section><h3>Biggest</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+say biggest(a)
+</pre><p>Output:</p><pre class="o">9 
+</pre></section><section><h3>Range of values</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+say biggest(a) - smallest(a)
+</pre><p>Output:</p><pre class="o">7 
+</pre></section><section><h3>Sort ascending</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+sort(a)
+say show(a)
+</pre><p>Output:</p><pre class="o">[2, 2, 5, 9] 
+</pre></section><section><h3>Walk backwards</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+sort(a)
+i = size(a) - 1
+while i &gt;= 0:
+    say item(a, i)
+    i--
+</pre><p>Output:</p><pre class="o">9 
+5 
+2 
+2 
+</pre></section><section><h3>Median</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+sort(a)
+n = size(a)
+say (item(a, (n - 1) / 2) + item(a, n / 2)) / 2.0
+</pre><p>Output:</p><pre class="o">3.5 
+</pre></section><section><h3>Find a value</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+say where(a, 9)
+</pre><p>Output:</p><pre class="o">2 
+</pre></section><section><h3>Count matches</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+c = 0
+for i = 0 to size(a) - 1:
+    if item(a, i) == 2:
+        c++
+say c
+</pre><p>Output:</p><pre class="o">2 
+</pre></section><section><h3>Double every item</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+for i = 0 to size(a) - 1:
+    setitem(a, i, item(a, i) * 2)
+say show(a)
+</pre><p>Output:</p><pre class="o">[10, 4, 18, 4] 
+</pre></section><section><h3>Filter evens</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+b = newlist()
+for i = 0 to size(a) - 1:
+    if even(item(a, i)):
+        push(b, item(a, i))
+say show(b)
+</pre><p>Output:</p><pre class="o">[2, 2] 
+</pre></section><section><h3>Copy a list</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+b = newlist()
+for i = 0 to size(a) - 1:
+    push(b, item(a, i))
+say show(b)
+</pre><p>Output:</p><pre class="o">[5, 2, 9, 2] 
+</pre></section><section><h3>Use as a stack</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+while size(a) &gt; 0:
+    say pop(a)
+</pre><p>Output:</p><pre class="o">2 
+9 
+2 
+5 
+</pre></section><section><h3>Squares list</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+b = newlist()
+for i = 1 to 8:
+    push(b, i * i)
+say show(b)
+</pre><p>Output:</p><pre class="o">[1, 4, 9, 16, 25, 36, 49, 64] 
+</pre></section><section><h3>List from text</h3><pre>a = newlist()
+push(a, 5)
+push(a, 2)
+push(a, 9)
+push(a, 2)
+b = newlist()
+for i = 0 to 2:
+    push(b, number(part(&quot;10 20 30&quot;, &quot; &quot;, i)))
+say total(b)
+</pre><p>Output:</p><pre class="o">60 
+</pre></section><h2 id="functions">Functions</h2><section><h3>No inputs</h3><pre>def none hi():
+    say &quot;hi&quot;
+hi()
+</pre><p>Output:</p><pre class="o">hi 
+</pre></section><section><h3>One input</h3><pre>def double_it(n):
+    return n * 2
+say double_it(21)
+</pre><p>Output:</p><pre class="o">42 
+</pre></section><section><h3>Two inputs</h3><pre>def area(w, h):
+    return w * h
+say area(3, 4)
+</pre><p>Output:</p><pre class="o">12 
+</pre></section><section><h3>Return text</h3><pre>def text greet(text who):
+    return join(&quot;Hello &quot;, who)
+say greet(&quot;Sam&quot;)
+</pre><p>Output:</p><pre class="o">Hello Sam 
+</pre></section><section><h3>Return a decimal</h3><pre>def dec half(dec x):
+    return x / 2
+say half(7)
+</pre><p>Output:</p><pre class="o">3.5 
+</pre></section><section><h3>Early return</h3><pre>def sign(n):
+    if n &lt; 0:
+        return -1
+    return n &gt; 0
+say sign(-9), sign(0), sign(9)
+</pre><p>Output:</p><pre class="o">-1 0 1 
+</pre></section><section><h3>Recursion factorial</h3><pre>def fact(n):
+    return n &lt; 2 ? 1 : n * fact(n - 1)
+say fact(15)
+</pre><p>Output:</p><pre class="o">1307674368000 
+</pre></section><section><h3>Recursion fibonacci</h3><pre>def fib(n):
+    return n &lt; 2 ? n : fib(n-1) + fib(n-2)
+say fib(20)
+</pre><p>Output:</p><pre class="o">6765 
+</pre></section><section><h3>Functions calling functions</h3><pre>def sq(n):
+    return n * n
+def sumsq(a, b):
+    return sq(a) + sq(b)
+say sumsq(3, 4)
+</pre><p>Output:</p><pre class="o">25 
+</pre></section><section><h3>Take a list</h3><pre>def avg(list l):
+    return total(l) / size(l)
+a = newlist()
+push(a, 4)
+push(a, 10)
+say avg(a)
+</pre><p>Output:</p><pre class="o">7 
+</pre></section><section><h3>Change a global</h3><pre>hits = 0
+def none hit():
+    hits++
+hit()
+hit()
+say hits
+</pre><p>Output:</p><pre class="o">2 
+</pre></section><section><h3>Fast power</h3><pre>def fp(b, e):
+    if e == 0:
+        return 1
+    h = fp(b, e / 2)
+    return odd(e) ? h * h * b : h * h
+say fp(3, 13)
+</pre><p>Output:</p><pre class="o">1594323 
+</pre></section><section><h3>Towers of Hanoi</h3><pre>def none move(n, text a, text b, text c):
+    if n == 0:
+        return
+    move(n - 1, a, c, b)
+    say a, &quot;-&gt;&quot;, c
+    move(n - 1, b, a, c)
+move(2, &quot;A&quot;, &quot;B&quot;, &quot;C&quot;)
+</pre><p>Output:</p><pre class="o">A -&gt; B 
+A -&gt; C 
+B -&gt; C 
+</pre></section><h2 id="files">Files</h2><section><h3>Write and read</h3><pre>writefile(&quot;note.txt&quot;, &quot;remember me&quot;)
+say readfile(&quot;note.txt&quot;)
+</pre><p>Output:</p><pre class="o">remember me 
+</pre></section><section><h3>Append</h3><pre>writefile(&quot;log.txt&quot;, &quot;a\n&quot;)
+addfile(&quot;log.txt&quot;, &quot;b\n&quot;)
+say readfile(&quot;log.txt&quot;)
+</pre><p>Output:</p><pre class="o">a
+b
+ 
+</pre></section><section><h3>Check it exists</h3><pre>writefile(&quot;here.txt&quot;, &quot;x&quot;)
+say exists(&quot;here.txt&quot;)
+</pre><p>Output:</p><pre class="o">1 
+</pre></section><section><h3>Delete</h3><pre>writefile(&quot;tmp.txt&quot;, &quot;x&quot;)
+deletefile(&quot;tmp.txt&quot;)
+say exists(&quot;tmp.txt&quot;)
+</pre><p>Output:</p><pre class="o">0 
+</pre></section><section><h3>Missing file is empty</h3><pre>say len(readfile(&quot;nope.txt&quot;))
+</pre><p>Output:</p><pre class="o">0 
+</pre></section><section><h3>Count lines</h3><pre>writefile(&quot;l.txt&quot;, &quot;1\n2\n3\n&quot;)
+say count(readfile(&quot;l.txt&quot;), &quot;\n&quot;)
+</pre><p>Output:</p><pre class="o">3 
+</pre></section><section><h3>Read line by line</h3><pre>writefile(&quot;f.txt&quot;, &quot;ant\nbee\ncat&quot;)
+t = readfile(&quot;f.txt&quot;)
+for i = 0 to parts(t, &quot;\n&quot;) - 1:
+    say part(t, &quot;\n&quot;, i)
+</pre><p>Output:</p><pre class="o">ant 
+bee 
+cat 
+</pre></section><section><h3>Copy a file</h3><pre>writefile(&quot;a.txt&quot;, &quot;data&quot;)
+writefile(&quot;b.txt&quot;, readfile(&quot;a.txt&quot;))
+say readfile(&quot;b.txt&quot;)
+</pre><p>Output:</p><pre class="o">data 
+</pre></section><section><h3>Save a counter</h3><pre>n = number(readfile(&quot;count.txt&quot;))
+writefile(&quot;count.txt&quot;, text(n + 1))
+say readfile(&quot;count.txt&quot;)
+</pre><p>Output:</p><pre class="o">3 
+</pre></section><section><h3>Write a CSV</h3><pre>writefile(&quot;s.csv&quot;, &quot;n,square\n&quot;)
+for i = 1 to 3:
+    addfile(&quot;s.csv&quot;, join(join(text(i), &quot;,&quot;), join(text(i*i), &quot;\n&quot;)))
+say readfile(&quot;s.csv&quot;)
+</pre><p>Output:</p><pre class="o">n,square
+1,1
+2,4
+3,9
+ 
+</pre></section><section><h3>Search a file</h3><pre>writefile(&quot;d.txt&quot;, &quot;needle in hay&quot;)
+say has(readfile(&quot;d.txt&quot;), &quot;needle&quot;)
+</pre><p>Output:</p><pre class="o">1 
+</pre></section><h2 id="asking-the-user">Asking the user</h2><section><h3>Ask a name</h3><pre>ask &quot;Name? &quot; as n
+say &quot;Hi&quot;, n
+</pre></section><section><h3>Ask a number</h3><pre>ask &quot;Age? &quot; as a
+say &quot;Next year:&quot;, number(a) + 1
+</pre></section><section><h3>Add two answers</h3><pre>ask &quot;A? &quot; as a
+ask &quot;B? &quot; as b
+say number(a) + number(b)
+</pre></section><section><h3>Yes or no</h3><pre>ask &quot;Go? (y/n) &quot; as g
+if is(lower(g), &quot;y&quot;):
+    say &quot;going&quot;
+</pre></section><section><h3>Repeat until quit</h3><pre>forever:
+    ask &quot;&gt; &quot; as c
+    if is(c, &quot;quit&quot;) or is(c, &quot;&quot;):
+        break
+    say &quot;you typed&quot;, c
+</pre></section><section><h3>Guessing game</h3><pre>t = dice(1, 100)
+g = 0
+while g != t:
+    ask &quot;guess: &quot; as s
+    g = number(s)
+    if g &lt; t:
+        say &quot;higher&quot;
+    elif g &gt; t:
+        say &quot;lower&quot;
+say &quot;correct&quot;
+</pre></section><h2 id="random-time-and-system">Random, time and system</h2><section><h3>Roll a die</h3><pre>say dice(1, 6)
+</pre></section><section><h3>Flip a coin</h3><pre>say dice(0, 1) ? &quot;heads&quot; : &quot;tails&quot;
+</pre></section><section><h3>Random pick from words</h3><pre>say part(&quot;tea,coffee,water&quot;, &quot;,&quot;, dice(0, 2))
+</pre></section><section><h3>Random password</h3><pre>p = &quot;&quot;
+repeat 12:
+    p = join(p, letter(dice(33, 126)))
+say p
+</pre></section><section><h3>Today&#x27;s date</h3><pre>say today(&quot;%Y-%m-%d&quot;)
+</pre></section><section><h3>Time of day</h3><pre>say today(&quot;%H:%M:%S&quot;)
+</pre></section><section><h3>Day of week</h3><pre>say today(&quot;%A&quot;)
+</pre></section><section><h3>Time a task</h3><pre>t = now()
+wait 1
+say now() - t, &quot;seconds&quot;
+</pre></section><section><h3>Countdown timer</h3><pre>for i = 0 to 2:
+    say 3 - i
+    wait 1
+say &quot;go&quot;
+</pre></section><section><h3>Environment variable</h3><pre>say env(&quot;PATH&quot;)
+</pre></section><section><h3>Run a system command</h3><pre>run(&quot;echo from the shell&quot;)
+</pre></section><h2 id="networking">Networking (only use hosts you own or may test)</h2><section><h3>Check one port</h3><pre>if up(&quot;127.0.0.1&quot;, 80):
+    say &quot;open&quot;
+else:
+    say &quot;closed&quot;
+</pre></section><section><h3>Wait for a server</h3><pre>while not up(&quot;127.0.0.1&quot;, 9000):
+    wait 1
+say &quot;ready&quot;
+</pre></section><section><h3>Scan a small range</h3><pre>scan &quot;127.0.0.1&quot; 8000 8010
+</pre></section><section><h3>TCP client</h3><pre>connect &quot;127.0.0.1&quot; 9000 as s
+send s &quot;hi&quot;
+recv s as r
+say r
+close s
+</pre></section><section><h3>Send a number</h3><pre>connect &quot;127.0.0.1&quot; 9000 as s
+send s text(12345)
+close s
+</pre></section><section><h3>UDP send</h3><pre>udp &quot;127.0.0.1&quot; 9001 as u
+send u &quot;ping&quot;
+close u
+</pre></section><section><h3>Echo server</h3><pre>serve 9000 as c:
+    recv c as m
+    send c m
+</pre></section><section><h3>Upper-casing server</h3><pre>serve 9000 as c:
+    recv c as m
+    send c upper(m)
+</pre></section><section><h3>Clock server</h3><pre>serve 9000 as c:
+    send c today(&quot;%H:%M:%S&quot;)
+</pre></section><section><h3>File-sending server</h3><pre>serve 9000 as c:
+    send c readfile(&quot;note.txt&quot;)
+</pre></section><section><h3>Logging server</h3><pre>serve 9000 as c:
+    recv c as m
+    addfile(&quot;server.log&quot;, join(m, &quot;\n&quot;))
+</pre></section><script>q.oninput=()=>document.querySelectorAll('section').forEach(s=>s.hidden=!s.textContent.toLowerCase().includes(q.value.toLowerCase()))</script></html>
