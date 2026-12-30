@@ -1,0 +1,4 @@
+*.exe
+*.out
+*.log
+w64devkit/
