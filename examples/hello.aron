@@ -1,0 +1,9 @@
+name = "ARON"
+say "hello from", name
+total = 0
+repeat 5:
+    total = total + 2
+if total == 10 and is(name, "ARON"):
+    say "total is", total
+else:
+    say "something is wrong"

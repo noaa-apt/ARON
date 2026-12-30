@@ -1,0 +1,2 @@
+# Only scan machines you own or may test.
+scan "127.0.0.1" 8990 9010

@@ -1,0 +1,5 @@
+# Echo server. Add the line: public   to allow other PCs.
+serve 9000 as c:
+    recv c as msg
+    send c "you said: "
+    send c msg
