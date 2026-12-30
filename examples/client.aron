@@ -1,0 +1,6 @@
+connect "127.0.0.1" 9000 as s
+send s "hi"
+wait 0.2
+recv s as reply
+say reply
+close s
